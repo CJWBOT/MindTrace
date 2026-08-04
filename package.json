@@ -1,0 +1,12 @@
+{
+  "name": "mindtrace",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node model.test.js && node analyse.test.js && node gs.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

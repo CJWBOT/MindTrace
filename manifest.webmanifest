@@ -1,0 +1,59 @@
+{
+  "id": "/mindtrace/",
+  "name": "MindTrace — Persoonlijke Tracker",
+  "short_name": "MindTrace",
+  "description": "MindTrace: persoonlijke tracker voor reflectie op basis van CGT, schematherapie en ACT.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#12101A",
+  "theme_color": "#12101A",
+  "lang": "nl",
+  "dir": "ltr",
+  "categories": ["health", "lifestyle"],
+  "prefer_related_applications": false,
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dagcheck-in",
+      "short_name": "Check-in",
+      "description": "Vier schuifjes over je dag",
+      "url": "./index.html?actie=checkin",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Moeilijk moment",
+      "short_name": "Moment",
+      "description": "Het hele verhaal, stap voor stap",
+      "url": "./index.html?actie=moment",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Positief moment",
+      "short_name": "Positief",
+      "description": "Wat goed ging of lukte",
+      "url": "./index.html?actie=positief",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Emotie",
+      "short_name": "Emotie",
+      "description": "Snel een gevoel vastleggen",
+      "url": "./index.html?actie=emotie",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    { "src": "screenshot-vandaag.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Vandaag en snelle logs" },
+    { "src": "screenshot-analyse.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Analyse met patronen" },
+    { "src": "screenshot-moment.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Een moment loggen" }
+  ]
+}
