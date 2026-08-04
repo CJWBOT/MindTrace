@@ -1,0 +1,60 @@
+# Zet MindTrace automatisch online bij elke push naar main.
+#
+# Belangrijkste winst: de cacheversie in sw.js wordt hier gestempeld met de
+# commit-hash. Je hoeft dus nooit meer handmatig een versienummer te verhogen —
+# de meest gemaakte fout bij het bijwerken van een PWA.
+#
+# Eenmalig instellen: Settings → Pages → Source: GitHub Actions.
+
+name: Uitrollen naar GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  bouwen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Tests draaien
+        run: |
+          node model.test.js
+          node analyse.test.js
+          node gs.test.cjs
+
+      - name: Cacheversie stempelen
+        run: |
+          sed -i "s/mindtrace-dev/mindtrace-${GITHUB_SHA::7}/" sw.js
+          echo "Cacheversie: mindtrace-${GITHUB_SHA::7}"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  uitrollen:
+    needs: bouwen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
