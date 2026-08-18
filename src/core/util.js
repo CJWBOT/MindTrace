@@ -127,6 +127,39 @@ export function isIOS() {
   } catch (e) { return false; }
 }
 
+/**
+ * Vervangt de HTML van een container, maar behoudt focus en cursorpositie
+ * als het actieve element daarbinnen een tekstveld is met een id.
+ *
+ * Nodig omdat elementen die afhangen van getypte tekst (zoals een schuifje
+ * dat pas verschijnt na het invullen van een alternatieve gedachte) alleen
+ * zichtbaar worden na een herteken — maar een volledige herteken zou zonder
+ * dit de cursor uit het tekstveld halen terwijl je nog aan het typen bent.
+ */
+export function versDOMMetFocus(containerId, html) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+
+  const actief = document.activeElement;
+  let bewaard = null;
+  if (actief && el.contains(actief) && actief.id && /^(TEXTAREA|INPUT)$/.test(actief.tagName)) {
+    bewaard = { id: actief.id, start: null, end: null };
+    try { bewaard.start = actief.selectionStart; bewaard.end = actief.selectionEnd; } catch (e) { /* niet elk inputtype ondersteunt selectie */ }
+  }
+
+  el.innerHTML = html;
+
+  if (bewaard) {
+    const opnieuw = document.getElementById(bewaard.id);
+    if (opnieuw) {
+      opnieuw.focus();
+      if (bewaard.start !== null) {
+        try { opnieuw.setSelectionRange(bewaard.start, bewaard.end); } catch (e) { /* genegeerd */ }
+      }
+    }
+  }
+}
+
 /** Draait de app als geïnstalleerde app (zonder browserbalk)? */
 export function isStandalone() {
   try {
