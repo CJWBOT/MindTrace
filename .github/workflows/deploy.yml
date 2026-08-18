@@ -20,7 +20,14 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # false in plaats van true: bij twee snelle pushes na elkaar wachten de
+  # runs gewoon op elkaar in plaats van dat de nieuwe de oude annuleert.
+  # Met true kan die annulering een fractie te laat aankomen — net nadat de
+  # Pages-deployment van de oude run al klaar was — wat een verwarrende
+  # "Unable to cancel deployment ... as it's finished"-fout oplevert. Puur
+  # cosmetisch (de site deployt gewoon), maar onnodig bij een project met dit
+  # weinig gelijktijdige pushes.
+  cancel-in-progress: false
 
 jobs:
   bouwen:
