@@ -6,7 +6,7 @@
  * de catalogus toont. Zo hoef je nooit te onthouden wat een modus ook alweer was.
  */
 
-import { esc, attr, naarLokaleInput, vanLokaleInput, pad2 } from '../core/util.js';
+import { esc, attr, naarLokaleInput, vanLokaleInput, pad2, versDOMMetFocus } from '../core/util.js';
 import * as nav from '../core/nav.js';
 
 /* ------------------------------------------------------------------ ICONEN */
@@ -223,8 +223,7 @@ let sheetTerug = null;
 export function zetSheetTerug(fn) { sheetTerug = fn; }
 
 export function verversSheet(html) {
-  const body = document.getElementById('sheet-body');
-  if (body) body.innerHTML = html;
+  versDOMMetFocus('sheet-body', html);
 }
 
 /** Alleen de UI opruimen. Voor de gebruikersroute: gebruik dichtSheet(). */
