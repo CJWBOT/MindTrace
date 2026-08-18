@@ -20,7 +20,7 @@ import {
   TRIGGER_SUGGESTIES, KOMPAS_UITLEG,
 } from '../data/catalog.js';
 import { store, voegToe } from '../core/store.js';
-import { esc } from '../core/util.js';
+import { esc, debounce } from '../core/util.js';
 import { chip, slider, infoKnop, wanneerVeld, openSheet, verversSheet, sluitSheet, dichtSheet, zetSheetTerug, toast } from './components.js';
 import { radar } from './charts.js';
 
@@ -43,6 +43,7 @@ export const QLOGS = [
 
 let d = null;          // het werkconcept
 let opGereed = null;   // wordt geroepen na opslaan
+let sessieId = 0;      // beschermt tegen een sluitfunctie van een vorige sessie die de verse data van een nieuwe overschrijft
 
 function leegConcept(soort) {
   return {
@@ -72,11 +73,15 @@ const MOMENT_STAPPEN = [
 ];
 
 export function open(soort, gereed) {
+  const mijnSessie = ++sessieId;
   d = leegConcept(soort);
   opGereed = gereed;
   const def = QLOGS.find(q => q.id === soort);
   window.__q = acties();
-  openSheet(def ? def.titel : 'Log', body(), () => { d = null; });
+  // Als er ondertussen alweer een nieuwere sessie gestart is, is dit een
+  // vertraagde sluitfunctie van een vorig blad — dan mag hij de inmiddels
+  // verse data niet meer wegvegen.
+  openSheet(def ? def.titel : 'Log', body(), () => { if (mijnSessie === sessieId) d = null; });
   // Terugknop van Android: eerst een stap terug in de wizard, dan pas sluiten.
   zetSheetTerug(() => {
     if (d && d.soort === 'moment' && d.stap > 1) { d.stap--; hertekenBlad(); return false; }
@@ -139,8 +144,8 @@ function bodySituatie() {
   return `
     <div class="field">
       <label>Wat gebeurde er?<span class="hint">optioneel</span></label>
-      <textarea rows="3" maxlength="2000" placeholder="Kort in je eigen woorden…"
-        oninput="window.__q.set('situatie.tekst', this.value)">${esc(d.situatie.tekst)}</textarea>
+      <textarea id="ta_situatie_tekst" rows="3" maxlength="2000" placeholder="Kort in je eigen woorden…"
+        oninput="window.__q.setTekst('situatie.tekst', this.value)">${esc(d.situatie.tekst)}</textarea>
     </div>
     <div class="field">
       <label>Wat was de aanleiding?${infoKnop('Aanleiding', 'De gebeurtenis of het signaal dat het gevoel op gang bracht. Weet je het niet zeker? Kies "Anders" — ook dat is bruikbare informatie.')}</label>
@@ -179,8 +184,8 @@ function bodyGedachte() {
   return `
     <div class="field">
       <label>Welke gedachte schoot door je hoofd?${infoKnop('Automatische gedachte', 'De zin die er vanzelf was, in jouw eigen woorden. Niet wat je achteraf redelijk vindt, maar wat er op dat moment door je heen ging.')}</label>
-      <textarea rows="2" maxlength="2000" placeholder="Bijvoorbeeld: ik verpest het altijd…"
-        oninput="window.__q.set('cognitie.gedachte', this.value)">${esc(d.cognitie.gedachte)}</textarea>
+      <textarea id="ta_cognitie_gedachte" rows="2" maxlength="2000" placeholder="Bijvoorbeeld: ik verpest het altijd…"
+        oninput="window.__q.setTekst('cognitie.gedachte', this.value)">${esc(d.cognitie.gedachte)}</textarea>
     </div>
     ${slider({ id: 'gel', label: 'Hoe geloofwaardig voelde die?', laag: 'onzin', hoog: 'absoluut waar',
       uitleg: 'Hoeveel procent geloofde je die gedachte op dat moment? Later kun je kijken of dat percentage zakt.' },
@@ -194,8 +199,8 @@ function bodyGedachte() {
     </div>
     <div class="field">
       <label>Wat is een eerlijker manier om het te zien?${infoKnop('Alternatieve gedachte', 'Niet positief denken, maar accuraat denken. Wat zou je tegen een goede vriend zeggen die dit vertelde?')}<span class="hint">optioneel</span></label>
-      <textarea rows="2" maxlength="2000" placeholder="Iets wat wél klopt en waar je iets aan hebt…"
-        oninput="window.__q.set('cognitie.alternatief', this.value)">${esc(d.cognitie.alternatief)}</textarea>
+      <textarea id="ta_cognitie_alternatief" rows="2" maxlength="2000" placeholder="Iets wat wél klopt en waar je iets aan hebt…"
+        oninput="window.__q.setTekst('cognitie.alternatief', this.value)">${esc(d.cognitie.alternatief)}</textarea>
     </div>
     ${d.cognitie.alternatief ? slider(
       { id: 'gelna', label: 'En hoe geloofwaardig is de eerste gedachte nu?', laag: 'onzin', hoog: 'absoluut waar',
@@ -252,8 +257,8 @@ function bodyGedrag() {
   return `
     <div class="field">
       <label>Wat deed je?<span class="hint">optioneel</span></label>
-      <textarea rows="2" maxlength="2000" placeholder="Bijvoorbeeld: weggelopen, gesprek aangegaan…"
-        oninput="window.__q.set('gedrag.tekst', this.value)">${esc(d.gedrag.tekst)}</textarea>
+      <textarea id="ta_gedrag_tekst" rows="2" maxlength="2000" placeholder="Bijvoorbeeld: weggelopen, gesprek aangegaan…"
+        oninput="window.__q.setTekst('gedrag.tekst', this.value)">${esc(d.gedrag.tekst)}</textarea>
     </div>
     <div class="field">
       <label>Waar diende dat vooral voor?${infoKnop('Functie van je gedrag', 'Niet óf het goed of fout was, maar waar het voor diende. Ongemak wegduwen werkt direct en houdt het patroon in stand; iets opbouwen kost nu meer en levert later meer op.')}</label>
@@ -283,8 +288,8 @@ function bodyPositief() {
     </div>
     <div class="field">
       <label>Wat gebeurde er?<span class="hint">optioneel</span></label>
-      <textarea rows="3" maxlength="2000" placeholder="Beschrijf het even, dan blijft het beter hangen…"
-        oninput="window.__q.set('positief.tekst', this.value)">${esc(d.positief.tekst)}</textarea>
+      <textarea id="ta_positief_tekst" rows="3" maxlength="2000" placeholder="Beschrijf het even, dan blijft het beter hangen…"
+        oninput="window.__q.setTekst('positief.tekst', this.value)">${esc(d.positief.tekst)}</textarea>
     </div>
     <div class="field">
       <label>Welke emotie hoorde erbij?<span class="hint">optioneel</span></label>
@@ -328,10 +333,26 @@ function leesPad(obj, padStr) {
 }
 
 function acties() {
+  // Herteken pas kort nadat je stopt met typen: direct bij elke toetsaanslag
+  // zou de cursor uit het veld halen. verversSheet() herstelt daarna focus
+  // en cursorpositie zelf, dus typen loopt gewoon door na de reveal.
+  const herzienNaTypen = debounce(() => hertekenBlad(), 350);
+
   return {
     set(padStr, waarde) {
       const num = Number(waarde);
       zetPad(d, padStr, (waarde !== '' && !isNaN(num) && typeof waarde !== 'boolean' && /^[\d.]+$/.test(String(waarde))) ? num : waarde);
+    },
+
+    /**
+     * Voor tekstvelden (textarea's). Werkt de data meteen bij — opslaan of
+     * doorklikken werkt dus altijd met de actuele tekst — en plant daarna
+     * een herteken, voor het geval iets elders in het scherm van dit veld
+     * afhangt (zoals het "geloofwaardigheid ná"-schuifje).
+     */
+    setTekst(padStr, waarde) {
+      zetPad(d, padStr, waarde);
+      herzienNaTypen();
     },
 
     kies(padStr, id) {
