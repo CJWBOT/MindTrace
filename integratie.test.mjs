@@ -1,7 +1,7 @@
-import { JSDOM } from '/home/claude/kompas-v2/node_modules/jsdom/lib/api.js';
+import { JSDOM } from 'jsdom';
 import fs from 'fs';
 
-const html = fs.readFileSync('/home/claude/kompas-v2/index.html','utf8');
+const html = fs.readFileSync('./index.html','utf8');
 const dom = new JSDOM(html, { url:'https://voorbeeld.github.io/kompas/', pretendToBeVisual:true, runScripts:'outside-only' });
 const { window } = dom;
 
@@ -31,7 +31,7 @@ const t=(n,c,x)=>{ if(c){pass++;console.log('  PASS  '+n);} else {fail++;console
 const wacht = ms => new Promise(r=>setTimeout(r,ms));
 
 console.log('=== App opstarten ===');
-await import('/home/claude/kompas-v2/src/main.js');
+await import('./src/main.js');
 await wacht(80);
 
 t('topbar toont MindTrace', document.getElementById('topbar').innerHTML.includes('MindTrace'));
@@ -50,8 +50,8 @@ for (const tab of ['analyse','logboek','instel','vandaag']) {
 }
 
 console.log('=== Dagcheck-in doorlopen ===');
-const Flow = await import('/home/claude/kompas-v2/src/ui/flow.js');
-const Store = await import('/home/claude/kompas-v2/src/core/store.js');
+const Flow = await import('./src/ui/flow.js');
+const Store = await import('./src/core/store.js');
 window.__startFlow();
 await wacht(20);
 t('flow gestart', document.getElementById('scherm').innerHTML.includes('Check-in'));
@@ -117,12 +117,12 @@ t('gedrag compleet', m.gedrag.functie==='wegduwen' && m.gedrag.termijn==='kort')
 t('blad gesloten na opslaan', !document.getElementById('sheet-root'));
 
 console.log('=== Alle QLog-soorten openen ===');
-const QLog = await import('/home/claude/kompas-v2/src/ui/qlog.js');
+const QLog = await import('./src/ui/qlog.js');
 for (const q of QLog.QLOGS) {
   window.__qlog(q.id); await wacht(15);
   const ok = !!document.getElementById('sheet-body') && document.getElementById('sheet-body').innerHTML.length>100;
   t(`qlog '${q.id}' rendert`, ok);
-  const C = await import('/home/claude/kompas-v2/src/ui/components.js');
+  const C = await import('./src/ui/components.js');
   C.dichtSheet(); await wacht(120);
 }
 
@@ -136,7 +136,7 @@ t('tooltip opent', !!document.querySelector('.tip-backdrop'));
 t('tooltip toont uitleg', document.querySelector('.tip').textContent.includes('diepgeworteld'));
 document.querySelector('.tip button').click(); await wacht(150);
 t('tooltip sluit', !document.querySelector('.tip-backdrop'));
-const C2 = await import('/home/claude/kompas-v2/src/ui/components.js');
+const C2 = await import('./src/ui/components.js');
 C2.sluitSheet();
 
 console.log('=== Dashboard met data ===');
@@ -166,7 +166,7 @@ t('instellingen rendert', inst.includes('Google Sheets'));
 t('gedeeld geheim aanwezig', inst.includes('Gedeeld geheim'));
 t('back-upknoppen aanwezig', inst.includes('Back-up downloaden'));
 
-const Sync = await import('/home/claude/kompas-v2/src/core/sync.js');
+const Sync = await import('./src/core/sync.js');
 t('geldige URL geaccepteerd', Sync.geldigeSheetUrl('https://script.google.com/macros/s/AKfycbx123-_/exec'));
 t('ander domein geweigerd', !Sync.geldigeSheetUrl('https://evil.com/macros/s/x/exec'));
 t('subdomein-truc geweigerd', !Sync.geldigeSheetUrl('https://script.google.com.evil.com/macros/s/x/exec'));
@@ -197,7 +197,7 @@ t('wachtrij intact bij netwerkfout', Store.nogNietGesynct().length===2);
 console.log('=== Persistentie over herstart ===');
 const bewaard = window.localStorage.getItem('mindtrace:entries');
 t('entries weggeschreven', !!bewaard && JSON.parse(bewaard).length===2);
-const Model = await import('/home/claude/kompas-v2/src/core/model.js');
+const Model = await import('./src/core/model.js');
 const opnieuw = Model.migreerDataset(JSON.parse(bewaard));
 t('herladen levert dezelfde invoeren', opnieuw.entries.length===2);
 t('chronologisch na herladen', opnieuw.entries[0].occurredAt <= opnieuw.entries[1].occurredAt);
