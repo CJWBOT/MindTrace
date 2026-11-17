@@ -507,3 +507,47 @@ input[type=datetime-local] { min-height: 48px; }
   background: var(--accent); color: #241605;
   font-size: 13.5px; font-weight: 650;
 }
+
+/* ---------------------------------------------- LEESBAARHEID ANALYSE */
+
+/* Lange, zelf ingevulde teksten (ook woorden zonder spaties) breken af
+   in plaats van buiten beeld te lopen. */
+.bar-top > span:first-child, .insight .txt, .detail .row .v, .chip-label,
+.card h3, .kompas-naam, .entry .prev { overflow-wrap: anywhere; min-width: 0; }
+.detail .row .v { flex: 1; }
+
+.kompas-legenda { margin-top: 14px; display: grid; gap: 8px; }
+.kompas-rij {
+  display: grid; grid-template-columns: 22px 1fr auto; column-gap: 10px; row-gap: 4px;
+  align-items: center;
+}
+.kompas-nr {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--text);
+}
+.kompas-naam { font-size: 14px; color: var(--text); line-height: 1.3; }
+.kompas-score { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.kompas-balk { grid-column: 2 / 4; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.kompas-balk i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+
+.ritme {
+  display: grid; grid-template-columns: 28px repeat(6, 1fr); gap: 4px;
+  align-items: center;
+}
+.ritme-kop { font-size: 11px; color: var(--text-3); text-align: center; font-variant-numeric: tabular-nums; }
+.ritme-dag { font-size: 12px; color: var(--text-3); }
+.ritme-cel {
+  height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center;
+  font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+
+/* Logboek: de samenvatting van een dichtgeklapte invoer is een span (inline),
+   waardoor text-overflow niet werkte en de tekst over de rand liep. Nu een
+   blok van maximaal twee regels; de volledige tekst staat in het uitklapdeel. */
+.entry .kind { display: block; }
+.entry .prev {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  white-space: normal; overflow: hidden; line-height: 1.35;
+}
+.entry > span:last-child { flex: none; }

@@ -35,12 +35,20 @@ function leeg(tekst) {
 
 /* ----------------------------------------------------------------- RADAR */
 
-/** Kompasroos: hoe goed past je gedrag per levensgebied bij wat je belangrijk vindt. */
+/**
+ * Kompasroos: hoe goed past je gedrag per levensgebied bij wat je belangrijk vindt.
+ *
+ * De domeinnamen vul je zelf in en kunnen dus lang zijn. In een SVG wordt
+ * tekst niet afgebroken, waardoor lange namen werden afgekapt of tegen de
+ * rand liepen. Daarom staat op de roos alleen een nummer per as, en staan de
+ * volledige namen in een gewone HTML-lijst eronder — die breekt netjes af op
+ * elke schermbreedte.
+ */
 export function radar(scores, labels, grootte) {
   const n = labels.length;
   if (!n || !scores.some(s => typeof s === 'number')) return leeg('Nog geen kompasmeting');
   const S = grootte || 230;
-  const cx = S / 2, cy = S / 2, R = S / 2 - 46;
+  const cx = S / 2, cy = S / 2, R = S / 2 - 26;
   const stap = (2 * Math.PI) / n;
   const punt = (r, i) => ({ x: cx + r * Math.sin(i * stap), y: cy - r * Math.cos(i * stap) });
 
@@ -61,35 +69,46 @@ export function radar(scores, labels, grootte) {
   const dp = scores.map((s, i) => punt(((typeof s === 'number' ? s : 0) / 10) * R, i));
   const vlak = `<polygon points="${dp.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}"
     fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
-  const stippen = dp.map(q => `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3.2" fill="var(--accent)"/>`).join('');
+  const stippen = dp.map(q => `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3.4" fill="var(--accent)"/>`).join('');
 
-  let tekst = '';
+  // Genummerde badges aan het eind van elke as
+  let badges = '';
   for (let i = 0; i < n; i++) {
-    const p = punt(R + 17, i);
-    const anker = Math.abs(p.x - cx) < 5 ? 'middle' : (p.x > cx ? 'start' : 'end');
-    const kort = String(labels[i] || '').length > 15 ? String(labels[i]).slice(0, 14) + '…' : labels[i];
-    const score = typeof scores[i] === 'number' ? scores[i] : '';
-    tekst += `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="${anker}" dominant-baseline="middle"
-      font-size="9.5" fill="var(--text-2)">${esc(kort)}</text>`;
-    if (score !== '') {
-      tekst += `<text x="${p.x.toFixed(1)}" y="${(p.y + 11).toFixed(1)}" text-anchor="${anker}" dominant-baseline="middle"
-        font-size="9" font-weight="700" fill="var(--accent)">${score}</text>`;
-    }
+    const p = punt(R + 13, i);
+    badges += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10" fill="var(--surface-3)" stroke="var(--line-strong)"/>
+      <text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central"
+      font-size="11" font-weight="700" fill="var(--text)">${i + 1}</text>`;
   }
 
-  return `<svg viewBox="0 0 ${S} ${S}" width="100%" style="max-width:${S}px;overflow:visible;display:block;margin:0 auto">
-    ${ringen}${assen}${vlak}${stippen}${tekst}</svg>`;
+  const legenda = labels.map((lbl, i) => {
+    const sc = typeof scores[i] === 'number' ? scores[i] : null;
+    return `<div class="kompas-rij">
+      <span class="kompas-nr">${i + 1}</span>
+      <span class="kompas-naam">${esc(lbl)}</span>
+      <span class="kompas-score">${sc === null ? '–' : esc(String(sc))}</span>
+      <span class="kompas-balk"><i style="width:${sc === null ? 0 : sc * 10}%"></i></span>
+    </div>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${S} ${S}" width="100%" role="img" aria-label="Levenskompas"
+      style="max-width:${S}px;display:block;margin:0 auto">
+    ${ringen}${assen}${vlak}${stippen}${badges}</svg>
+    <div class="kompas-legenda">${legenda}</div>`;
 }
 
 /* ----------------------------------------------------------------- TREND */
 
-/** Verloop over tijd. Toont een vlak onder de lijn zodat de richting opvalt. */
+/**
+ * Verloop over tijd. De SVG schaalt met de breedte mee; de tekst is daarom zo
+ * gekozen dat hij op een smalle telefoon nog ±11px groot is.
+ */
 export function trend(punten, opties) {
   opties = opties || {};
   if (!punten || punten.length < 2) return leeg(opties.leeg || 'Nog te weinig dagen voor een verloop');
 
-  const W = 320, H = opties.hoogte || 120;
-  const L = 26, R = 10, T = 10, B = 22;
+  const W = 300, H = opties.hoogte || 140;
+  const L = 28, R = 14, T = 12, B = 26;
+  const FS = 12.5;
   const minY = opties.minY !== undefined ? opties.minY : 0;
   const maxY = opties.maxY !== undefined ? opties.maxY : 10;
   const pw = W - L - R, ph = H - T - B;
@@ -102,21 +121,25 @@ export function trend(punten, opties) {
   [minY, (minY + maxY) / 2, maxY].forEach(v => {
     raster += `<line x1="${L}" y1="${y(v).toFixed(1)}" x2="${W - R}" y2="${y(v).toFixed(1)}"
       stroke="${KLEUR.raster}" stroke-width="1"/>
-      <text x="${L - 6}" y="${y(v).toFixed(1)}" text-anchor="end" dominant-baseline="middle"
-      font-size="8.5" fill="var(--text-3)">${afgerond(v, 0)}</text>`;
+      <text x="${L - 7}" y="${y(v).toFixed(1)}" text-anchor="end" dominant-baseline="central"
+      font-size="${FS}" fill="var(--text-3)">${afgerond(v, 0)}</text>`;
   });
 
   const lijn = punten.map((p, i) => `${x(i).toFixed(1)},${y(p.waarde).toFixed(1)}`).join(' ');
   const vlak = `${L},${(T + ph).toFixed(1)} ${lijn} ${x(punten.length - 1).toFixed(1)},${(T + ph).toFixed(1)}`;
   const stippen = punten.map((p, i) =>
-    `<circle cx="${x(i).toFixed(1)}" cy="${y(p.waarde).toFixed(1)}" r="2.6" fill="${kleur}"/>`).join('');
+    `<circle cx="${x(i).toFixed(1)}" cy="${y(p.waarde).toFixed(1)}" r="3" fill="${kleur}"><title>${esc(p.label)}: ${p.waarde}</title></circle>`).join('');
 
-  const idxs = punten.length <= 4
+  const idxs = punten.length <= 3
     ? punten.map((_, i) => i)
     : [0, Math.floor((punten.length - 1) / 2), punten.length - 1];
-  const labels = idxs.map(i =>
-    `<text x="${x(i).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="8.5" fill="var(--text-3)">${esc(punten[i].label)}</text>`).join('');
+  const labels = idxs.map((i, k) => {
+    // Eerste label links uitlijnen, laatste rechts: anders lopen ze over de rand.
+    const anker = k === 0 ? 'start' : (k === idxs.length - 1 ? 'end' : 'middle');
+    return `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${anker}" font-size="${FS}" fill="var(--text-3)">${esc(punten[i].label)}</text>`;
+  }).join('');
 
+  const laatste = punten[punten.length - 1];
   const grad = 'g' + Math.random().toString(36).slice(2, 7);
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     <defs><linearGradient id="${grad}" x1="0" y1="0" x2="0" y2="1">
@@ -125,37 +148,38 @@ export function trend(punten, opties) {
     </linearGradient></defs>
     ${raster}
     <polygon points="${vlak}" fill="url(#${grad})"/>
-    <polyline points="${lijn}" fill="none" stroke="${kleur}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${lijn}" fill="none" stroke="${kleur}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
     ${stippen}${labels}
-  </svg>`;
+  </svg>
+  <p class="small muted" style="margin:6px 0 0">Laatste: <b style="color:var(--text)">${esc(String(laatste.waarde))}</b> op ${esc(laatste.label)} · ${punten.length} dagen</p>`;
 }
 
 /* --------------------------------------------------------------- HEATMAP */
 
-/** Dagritme: welke dagdelen en weekdagen zijn zwaar? */
+/**
+ * Dagritme: welke dagdelen en weekdagen zijn zwaar?
+ * Als HTML-raster in plaats van een uitgerekte SVG, zodat de labels scherp en
+ * op normale grootte blijven, en ieder vakje het aantal toont.
+ */
 export function heatmap(ritme) {
   if (!ritme || ritme.totaal < 4) return leeg('Nog te weinig invoeren voor een dagritme');
-  const cel = 100 / (RITME_BLOKKEN.length + 1);
 
-  let cellen = '';
-  for (let w = 0; w < 7; w++) {
+  let html = '<div class="ritme"><span></span>';
+  RITME_BLOKKEN.forEach(b => { html += `<span class="ritme-kop">${esc(b)}</span>`; });
+  // Weekvolgorde ma..zo is voor de meeste mensen natuurlijker dan zo..za
+  [1, 2, 3, 4, 5, 6, 0].forEach(w => {
+    html += `<span class="ritme-dag">${esc(RITME_DAGEN[w])}</span>`;
     for (let b = 0; b < RITME_BLOKKEN.length; b++) {
       const n = ritme.raster[w][b];
       const sterkte = ritme.max ? n / ritme.max : 0;
-      const kleur = n === 0 ? 'rgba(255,255,255,0.045)' : `color-mix(in srgb, var(--accent) ${Math.round(18 + sterkte * 82)}%, transparent)`;
-      cellen += `<rect x="${((b + 1) * cel).toFixed(2)}%" y="${(w * 13 + 10)}" width="${(cel - 1.2).toFixed(2)}%" height="11"
-        rx="2.5" fill="${kleur}"><title>${RITME_DAGEN[w]} ${RITME_BLOKKEN[b]} uur: ${n}</title></rect>`;
+      const bg = n === 0 ? 'rgba(255,255,255,0.045)' : `color-mix(in srgb, var(--accent) ${Math.round(18 + sterkte * 82)}%, transparent)`;
+      const fg = sterkte > 0.55 ? '#241605' : 'var(--text-2)';
+      html += `<span class="ritme-cel" style="background:${bg};color:${fg}"
+        title="${esc(RITME_DAGEN[w])} ${esc(RITME_BLOKKEN[b])} uur: ${n}">${n || ''}</span>`;
     }
-    cellen += `<text x="0" y="${w * 13 + 18.5}" font-size="8.5" fill="var(--text-3)">${RITME_DAGEN[w]}</text>`;
-  }
-  let kop = '';
-  RITME_BLOKKEN.forEach((b, i) => {
-    kop += `<text x="${((i + 1) * cel + (cel - 1.2) / 2).toFixed(2)}%" y="6" font-size="7.5"
-      fill="var(--text-3)" text-anchor="middle">${b}</text>`;
   });
-
-  return `<svg viewBox="0 0 300 105" width="100%" preserveAspectRatio="none" style="display:block;height:105px">
-    ${kop}${cellen}</svg>`;
+  html += '</div><p class="small muted" style="margin:8px 0 0">Blokken van 4 uur. Het getal is het aantal invoeren.</p>';
+  return html;
 }
 
 /* ---------------------------------------------------- EMOTIE-VERDELING */

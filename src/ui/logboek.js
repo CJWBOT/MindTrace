@@ -73,15 +73,15 @@ function kaart(e) {
 }
 
 function voorbeeld(e) {
-  if (e.situatie && e.situatie.tekst) return kort(e.situatie.tekst, 52);
-  if (e.positief && e.positief.tekst) return kort(e.positief.tekst, 52);
-  if (e.cognitie && e.cognitie.gedachte) return kort(e.cognitie.gedachte, 52);
+  if (e.situatie && e.situatie.tekst) return kort(e.situatie.tekst, 110);
+  if (e.positief && e.positief.tekst) return kort(e.positief.tekst, 110);
+  if (e.cognitie && e.cognitie.gedachte) return kort(e.cognitie.gedachte, 110);
   if (e.emotie && e.emotie.primair) return catLabel('emotie', e.emotie.primair);
   if (e.positief && e.positief.type) return catLabel('positiefType', e.positief.type);
   if (e.schemawerk && e.schemawerk.schema) return catLabel('schema', e.schemawerk.schema);
   if (e.schemawerk && e.schemawerk.modus) return catLabel('modus', e.schemawerk.modus);
   if (e.situatie && e.situatie.trigger) return catLabel('trigger', e.situatie.trigger);
-  if (e.gedrag && e.gedrag.tekst) return kort(e.gedrag.tekst, 52);
+  if (e.gedrag && e.gedrag.tekst) return kort(e.gedrag.tekst, 110);
   if (e.context) return 'Dagcheck-in';
   if (e.kompas) return 'Levenskompas bijgewerkt';
   return '—';
