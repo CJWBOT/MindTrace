@@ -131,6 +131,9 @@ node model.test.js       datamodel en migratie
 node analyse.test.js     statistiek en drempelwaarden
 node gs.test.cjs          Apps Script met gesimuleerde Google-diensten
 node integratie.test.mjs hele app in een gesimuleerde browser (vereist jsdom)
+node android.test.mjs   terugknop, snelkoppelingen, manifest (vereist playwright)
+node reactiviteit.test.mjs  tekstvelden die pas na typen iets tonen (vereist playwright)
+node leesbaarheid.test.mjs  niets in Analyse buiten beeld, ook met lange namen (vereist playwright)
 ```
 
 ## Verantwoording

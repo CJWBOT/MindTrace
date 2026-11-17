@@ -7,7 +7,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path';
 
 const MIME={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
   '.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png'};
-const root='/home/claude/kompas-v2';
+const root=process.cwd();
 const server=http.createServer((req,res)=>{
   let p=decodeURIComponent(req.url.split('?')[0]); if(p==='/')p='/index.html';
   const f=path.join(root,p);
